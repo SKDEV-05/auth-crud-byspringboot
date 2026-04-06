@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Person Management | CRUD App</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <div class="container">
+        <h1>Person Management</h1>
+        <p style="text-align: center; color: var(--text-muted); margin-top: -1rem; margin-bottom: 2rem;">Manage your personnel data with ease and style.</p>
+        <p style="text-align: center; color: var(--text-muted); margin-top: -1rem; margin-bottom: 2rem;">Bienvenue, <span th:text="${session.user.name}">Invité</span> !</p>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Password</th>
+
+                        <th style="text-align: center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="p : ${persons}">
+                        <td th:text="${p.id}" style="font-weight: 600;">1</td>
+                        <td th:text="${p.name}">Name</td>
+                        <td th:text="${p.email}">Email</td>
+                        <td th:text="${p.role}">Role</td>
+                        <td th:text="${p.password}">Password</td>
+                        <td th:if="${session.user.role=='admin'}">
+                            <div  class="actions" style="justify-content: center;">
+                                <form th:action="@{/editPerson/{id}(id=${p.id})}" th:method="get">
+                                    <button class="btn btn-secondary">Update</button>
+                                </form>
+                                <form th:action="@{/deletePerson/{id}(id=${p.id})}" th:method="post">
+                                    <input type="hidden" name="_method" value="delete"/>
+                                    <button class="btn btn-danger">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(persons)}">
+                        <td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-muted);">No people found. Add one to get started!</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-footer" th:if="${session.user.role=='admin'}">
+            <form th:action="@{/persons/createPerson}" th:method="get">
+                <button class="btn btn-primary" style="padding: 1rem 2.5rem; font-size: 1rem;">
+                    <span>+</span> Add New Person
+                </button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
